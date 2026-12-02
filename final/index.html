@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone Number Hunt</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="readout">
+      <label for="number">PHONE NUMBER</label>
+      <output id="number" aria-live="polite">(___) ___-____</output>
+    </div>
+    <p id="status" role="status">0 of 10 digits</p>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Phone Number Hunt</h1>
+      <p>Hunt down ten digits, then find Submit. Every digit you pick sends the whole keypad packing.</p>
+    </section>
+
+    <section id="field" aria-label="Scattered keypad"></section>
+    <noscript>Enable JavaScript to shuffle the keypad and enter digits.</noscript>
+  </main>
+
+  <footer>End of keypad.</footer>
+
+  <script>
+    const field = document.querySelector("#field");
+    const number = document.querySelector("#number");
+    const status = document.querySelector("#status");
+    let digits = "";
+    let slots = [];
+
+    const controls = [..."0123456789", "Delete", "Submit"].map((label, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.classList.toggle("action", index >= 10);
+      button.addEventListener("click", () => handlePress(label));
+      field.append(button);
+      return button;
+    });
+
+    function shuffle() {
+      const available = Array.from({ length: controls.length }, (_, index) => index);
+
+      for (let index = available.length - 1; index > 0; index--) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [available[index], available[other]] = [available[other], available[index]];
+      }
+
+      // Swap repeated slots so every button moves on each shuffle.
+      available.forEach((slot, index) => {
+        if (slot === slots[index]) {
+          const next = (index + 1) % available.length;
+          [available[index], available[next]] = [available[next], available[index]];
+        }
+      });
+
+      slots = available;
+
+      controls.forEach((button, index) => {
+        const size = index < 10 ? (1 + Math.random() * 4.5) + "rem" : "1rem";
+        button.style.setProperty("--size", size);
+        button.style.setProperty("--angle", (Math.random() * 24 - 12) + "deg");
+        button.classList.toggle("alt", Math.random() < 0.5);
+
+        // Each button gets its own vertical band to prevent overlap.
+        const band = field.clientHeight / controls.length;
+        const x = 20 + Math.random() * Math.max(0, field.clientWidth - button.offsetWidth - 40);
+        const y = slots[index] * band + 20
+          + Math.random() * Math.max(0, band - button.offsetHeight - 40);
+
+        button.style.left = x + "px";
+        button.style.top = y + "px";
+      });
+    }
+
+    function handlePress(label) {
+      if (label === "Submit") {
+        status.textContent = digits.length === 10
+          ? "Submitted! You survived."
+          : "Find " + (10 - digits.length) + " more digits before submitting.";
+      } else {
+        digits = label === "Delete"
+          ? digits.slice(0, -1)
+          : (digits + label).slice(0, 10);
+
+        const padded = digits.padEnd(10, "_");
+        number.value = "(" + padded.slice(0, 3) + ") "
+          + padded.slice(3, 6) + "-" + padded.slice(6);
+
+        status.textContent = digits.length === 10
+          ? "10 of 10 digits. Now find Submit."
+          : digits.length + " of 10 digits";
+      }
+
+      shuffle();
+    }
+
+    shuffle();
+    window.addEventListener("resize", shuffle);
+  </script>
+</body>
+</html>
