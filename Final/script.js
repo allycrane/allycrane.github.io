@@ -1,6 +1,6 @@
 const field = document.querySelector("#game-field");
 const display = document.querySelector("#phone-display");
-const status = document.querySelector("#game-status");
+const gameStatus = document.querySelector("#game-status");
 
 let phoneNumber = "";
 
@@ -19,7 +19,6 @@ function shuffle(items) {
 }
 
 function moveButtons() {
-
   const spots = shuffle([...field.children]);
 
   spots.forEach((spot, index) => {
@@ -63,13 +62,13 @@ field.addEventListener("click", (event) => {
   if (!button) return;
 
   const action = button.dataset.action;
-  status.textContent = "";
+  gameStatus.textContent = "";
 
   if (action === "digit") {
     if (phoneNumber.length < 10) {
       phoneNumber += button.textContent;
     } else {
-      status.textContent = "You have all 10 digits. Now find Submit.";
+      gameStatus.textContent = "You have all 10 digits. Now find Submit.";
     }
   }
 
@@ -78,15 +77,22 @@ field.addEventListener("click", (event) => {
   }
 
   if (action === "submit") {
-    if (phoneNumber.length === 10) {
-      status.textContent = "You survived Phone Number Hunt!";
+    if (phoneNumber.length !== 10) {
+      gameStatus.textContent =
+        `You have ${phoneNumber.length} of 10 digits. Keep hunting.`;
       return;
     }
-    status.textContent = `You have ${phoneNumber.length} of 10 digits. Keep hunting.`;
+
+    window.alert("You finished Phone Number Hunt! Click OK to start over.");
+    window.history.scrollRestoration = "manual";
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.location.reload();
+    return;
   }
 
   updateDisplay();
   moveButtons();
 });
 
+updateDisplay();
 moveButtons();
